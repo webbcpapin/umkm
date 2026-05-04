@@ -1,0 +1,3385 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Satu Data UMKM Babel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+    }
+    
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #1a5f7a 0%, #159895 100%);
+      color: white;
+      padding: 1rem 2rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    
+    .header-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .logo i {
+      font-size: 2rem;
+      color: #fcd34d;
+    }
+    
+    .logo h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    
+    .logo span {
+      font-size: 0.8rem;
+      opacity: 0.9;
+      display: block;
+      font-weight: 400;
+    }
+    
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    
+    .nav-tab {
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 500;
+      border: none;
+      background: rgba(255,255,255,0.1);
+      color: white;
+      font-size: 0.9rem;
+    }
+    
+    .nav-tab:hover, .nav-tab.active {
+      background: rgba(255,255,255,0.25);
+    }
+    
+    .user-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.15);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+    }
+    
+    /* Container */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+      background: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      transition: transform 0.3s;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 1rem;
+    }
+    
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    
+    .stat-icon.blue { background: #dbeafe; color: #1d4ed8; }
+    .stat-icon.green { background: #dcfce7; color: #15803d; }
+    .stat-icon.orange { background: #fed7aa; color: #c2410c; }
+    .stat-icon.purple { background: #f3e8ff; color: #7c3aed; }
+    .stat-icon.red { background: #fee2e2; color: #dc2626; }
+    .stat-icon.teal { background: #ccfbf1; color: #0f766e; }
+    
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1a1a2e;
+    }
+    
+    .stat-label {
+      color: #6b7280;
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+    
+    .stat-change {
+      font-size: 0.8rem;
+      margin-top: 8px;
+      font-weight: 500;
+    }
+    
+    .stat-change.positive { color: #15803d; }
+    .stat-change.negative { color: #dc2626; }
+    
+    /* Cards */
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      margin-bottom: 1.5rem;
+    }
+    
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #1a1a2e;
+    }
+    
+    .card-actions {
+      display: flex;
+      gap: 8px;
+    }
+    
+    /* Content Grid */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    @media (max-width: 1024px) {
+      .content-grid { grid-template-columns: 1fr; }
+    }
+    
+    /* Charts */
+    .chart-wrapper {
+      position: relative;
+      height: 300px;
+    }
+    
+    /* Table */
+    .table-container {
+      overflow-x: auto;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    th {
+      text-align: left;
+      padding: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid #e5e7eb;
+    }
+    
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #f3f4f6;
+      font-size: 0.9rem;
+    }
+    
+    tr:hover {
+      background: #f9fafb;
+    }
+    
+    .badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    
+    .badge.verified {
+      background: #dcfce7;
+      color: #15803d;
+    }
+    
+    .badge.pending {
+      background: #fef3c7;
+      color: #b45309;
+    }
+    
+    .badge.sektor-kuliner { background: #fee2e2; color: #991b1b; }
+    .badge.sektor-kerajinan { background: #dbeafe; color: #1e40af; }
+    .badge.sektor-pertanian { background: #dcfce7; color: #166534; }
+    .badge.sektor-perikanan { background: #cffafe; color: #155e75; }
+    .badge.sektor-jasa { background: #f3e8ff; color: #6b21a8; }
+    .badge.sektor-perdagangan { background: #fef3c7; color: #92400e; }
+    
+    /* Search & Filter */
+    .search-section {
+      background: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    
+    .search-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+    
+    @media (max-width: 768px) {
+      .search-grid { grid-template-columns: 1fr; }
+    }
+    
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    
+    .form-label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #374151;
+    }
+    
+    .form-input, .form-select, .form-textarea {
+      padding: 10px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      transition: all 0.3s;
+      font-family: inherit;
+    }
+    
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: #159895;
+      box-shadow: 0 0 0 3px rgba(21, 152, 149, 0.1);
+    }
+    
+    .form-textarea {
+      resize: vertical;
+      min-height: 80px;
+      width: 100%;
+    }
+    
+    .btn {
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #1a5f7a, #159895);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(21, 152, 149, 0.3);
+    }
+    
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+    }
+    
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+    
+    .btn-success {
+      background: #22c55e;
+      color: white;
+    }
+    
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+    }
+    
+    .btn-warning {
+      background: #f59e0b;
+      color: white;
+    }
+    
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+    
+    /* Map Styles */
+    .map-container {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      margin-bottom: 2rem;
+    }
+    
+    .map-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    
+    .map-filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    
+    .map-filter {
+      padding: 8px 14px;
+      border-radius: 20px;
+      border: 1px solid #e5e7eb;
+      background: white;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.3s;
+    }
+    
+    .map-filter:hover, .map-filter.active {
+      background: #1a5f7a;
+      color: white;
+      border-color: #1a5f7a;
+    }
+    
+    #map {
+      height: 550px;
+      width: 100%;
+    }
+    
+    .map-legend {
+      display: flex;
+      gap: 1.5rem;
+      padding: 1rem 1.5rem;
+      background: #f9fafb;
+      border-top: 1px solid #e5e7eb;
+      flex-wrap: wrap;
+    }
+    
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+    
+    .legend-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid white;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+    
+    .map-stats-overlay {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: white;
+      border-radius: 12px;
+      padding: 1rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      z-index: 500;
+      min-width: 200px;
+    }
+    
+    .map-stats-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.5rem;
+    }
+    
+    .map-stats-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 0.9rem;
+    }
+    
+    .map-stats-value {
+      font-weight: 700;
+      color: #1a5f7a;
+    }
+    
+    /* Leaflet Popup */
+    .leaflet-popup-content-wrapper {
+      border-radius: 12px !important;
+      padding: 0 !important;
+      overflow: hidden;
+    }
+    
+    .leaflet-popup-content {
+      margin: 0 !important;
+      width: 300px !important;
+    }
+    
+    .popup-content { padding: 0; }
+    
+    .popup-header {
+      background: linear-gradient(135deg, #1a5f7a, #159895);
+      color: white;
+      padding: 1rem;
+    }
+    
+    .popup-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 4px;
+    }
+    
+    .popup-subtitle {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+    
+    .popup-body {
+      padding: 1rem;
+    }
+    
+    .popup-info {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #f3f4f6;
+      font-size: 0.9rem;
+    }
+    
+    .popup-info:last-child { border-bottom: none; }
+    
+    .popup-label { color: #6b7280; }
+    
+    .popup-value { font-weight: 600; }
+    
+    .popup-footer {
+      padding: 1rem;
+      background: #f9fafb;
+      display: flex;
+      gap: 8px;
+    }
+    
+    .popup-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    
+    .popup-btn.primary {
+      background: #1a5f7a;
+      color: white;
+    }
+    
+    .popup-btn.secondary {
+      background: white;
+      border: 1px solid #e5e7eb;
+      color: #374151;
+    }
+    
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+    }
+    
+    .modal-overlay.active {
+      display: flex;
+    }
+    
+    .modal {
+      background: white;
+      border-radius: 20px;
+      max-width: 900px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    
+    .modal-header {
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .modal-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+    
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: #f3f4f6;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s;
+    }
+    
+    .modal-close:hover { background: #e5e7eb; }
+    
+    .modal-body {
+      padding: 2rem;
+    }
+    
+    .detail-section {
+      margin-bottom: 2rem;
+    }
+    
+    .detail-section h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #6b7280;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+    
+    .detail-item {
+      padding: 1rem;
+      background: #f9fafb;
+      border-radius: 12px;
+    }
+    
+    .detail-label {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+    
+    .detail-value {
+      font-weight: 600;
+      color: #1a1a2e;
+    }
+    
+    /* Binaan Cards */
+    .binaan-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    
+    .binaan-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 1.2rem;
+      transition: all 0.3s;
+    }
+    
+    .binaan-card:hover {
+      border-color: #159895;
+      box-shadow: 0 4px 12px rgba(21, 152, 149, 0.1);
+    }
+    
+    .binaan-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 0.8rem;
+    }
+    
+    .binaan-title {
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+    
+    .binaan-meta {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+    
+    .binaan-meta span {
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+    
+    .binaan-body {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid #f3f4f6;
+    }
+    
+    .binaan-info {
+      text-align: center;
+    }
+    
+    .binaan-info-label {
+      font-size: 0.75rem;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+    
+    .binaan-info-value {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    
+    /* Pemetaan */
+    .pemetaan-container {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    
+    @media (max-width: 768px) {
+      .pemetaan-container { grid-template-columns: 1fr; }
+    }
+    
+    .pemetaan-column {
+      background: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    
+    .pemetaan-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid;
+    }
+    
+    .pemetaan-header.hulu { border-color: #3b82f6; }
+    .pemetaan-header.hulu i { color: #3b82f6; }
+    .pemetaan-header.hilir { border-color: #22c55e; }
+    .pemetaan-header.hilir i { color: #22c55e; }
+    .pemetaan-header.dukungan { border-color: #a855f7; }
+    .pemetaan-header.dukungan i { color: #a855f7; }
+    
+    .pemetaan-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    
+    .pemetaan-count {
+      margin-left: auto;
+      background: #f3f4f6;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    
+    .pemetaan-item {
+      padding: 1rem;
+      background: #f9fafb;
+      border-radius: 10px;
+      margin-bottom: 0.8rem;
+    }
+    
+    .pemetaan-item-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    
+    .pemetaan-item-sub {
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+    
+    /* Admin Panel */
+    .admin-panel {
+      background: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 1.5rem;
+      border-bottom: 2px solid #f3f4f6;
+      padding-bottom: 1rem;
+    }
+    
+    .admin-tab {
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 500;
+      border: none;
+      background: #f3f4f6;
+      color: #374151;
+    }
+    
+    .admin-tab:hover, .admin-tab.active {
+      background: #1a5f7a;
+      color: white;
+    }
+    
+    .verifikasi-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem;
+      background: #f9fafb;
+      border-radius: 10px;
+      margin-bottom: 0.8rem;
+      border-left: 4px solid #f59e0b;
+    }
+    
+    .verifikasi-item.verified {
+      border-left-color: #22c55e;
+    }
+    
+    /* Login Modal */
+    .login-form {
+      max-width: 400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    
+    .login-title {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    
+    .login-subtitle {
+      text-align: center;
+      color: #6b7280;
+      margin-bottom: 2rem;
+    }
+    
+    /* Scraping Form */
+    .scraping-textarea {
+      width: 100%;
+      min-height: 200px;
+      font-family: monospace;
+      font-size: 0.85rem;
+    }
+    
+    /* Loading */
+    .loading {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 3rem;
+    }
+    
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid #f3f4f6;
+      border-top-color: #159895;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: #6b7280;
+    }
+    
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      color: #d1d5db;
+    }
+    
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      color: white;
+      font-weight: 500;
+      z-index: 3000;
+      transform: translateX(150%);
+      transition: transform 0.3s;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+    
+    .toast.show { transform: translateX(0); }
+    .toast.success { background: #15803d; }
+    .toast.error { background: #dc2626; }
+    .toast.info { background: #1a5f7a; }
+    
+    /* Tab Content */
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+    
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    
+    .radio-group {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    
+    .radio-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 2rem;
+      color: #6b7280;
+      font-size: 0.85rem;
+      border-top: 1px solid #e5e7eb;
+      margin-top: 2rem;
+    }
+    
+    /* Export Buttons */
+    .export-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    
+    /* Progress Bar */
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #f3f4f6;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #1a5f7a, #159895);
+      border-radius: 4px;
+      transition: width 0.5s;
+    }
+    
+    /* Notification Badge */
+    .notif-badge {
+      position: relative;
+    }
+    
+    .notif-badge::after {
+      content: attr(data-count);
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #ef4444;
+      color: white;
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+  </style>
+<base target="_blank">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-content">
+      <div class="logo">
+        <i class="fas fa-store"></i>
+        <div>
+          <h1>Satu Data UMKM Babel</h1>
+          <span>Terintegrasi - Transparan - Berkelanjutan</span>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <nav class="nav-tabs">
+          <button class="nav-tab active" onclick="switchTab('dashboard')">
+            <i class="fas fa-chart-line"></i> Dashboard
+          </button>
+          <button class="nav-tab" onclick="switchTab('peta')">
+            <i class="fas fa-map-marked-alt"></i> Peta
+          </button>
+          <button class="nav-tab" onclick="switchTab('database')">
+            <i class="fas fa-database"></i> Database
+          </button>
+          <button class="nav-tab" onclick="switchTab('pemetaan')">
+            <i class="fas fa-project-diagram"></i> Pemetaan
+          </button>
+          <button class="nav-tab" onclick="switchTab('input')">
+            <i class="fas fa-plus-circle"></i> Input
+          </button>
+          <button class="nav-tab" onclick="switchTab('scraper')">
+            <i class="fas fa-robot"></i> AI Scraper
+          </button>
+          <button class="nav-tab" onclick="switchTab('admin')" id="adminTabBtn" style="display:none;">
+            <i class="fas fa-shield-alt"></i> Admin
+          </button>
+        </nav>
+        <div class="user-badge" id="userBadge" style="display:none;">
+          <i class="fas fa-user-circle"></i>
+          <span id="userName">Admin</span>
+          <button onclick="logout()" style="background:none;border:none;color:white;cursor:pointer;">
+            <i class="fas fa-sign-out-alt"></i>
+          </button>
+        </div>
+        <button class="nav-tab" onclick="showLoginModal()" id="loginBtn">
+          <i class="fas fa-sign-in-alt"></i> Login
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="container">
+    
+    <!-- ==================== TAB: DASHBOARD ==================== -->
+    <div id="tab-dashboard" class="tab-content active">
+      <!-- Stats -->
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+          <div class="loading"><div class="loading-spinner"></div></div>
+        </div>
+      </div>
+      
+      <!-- Data Quality -->
+      <div class="stats-grid" id="qualityGrid" style="margin-bottom: 2rem;">
+        <div class="stat-card"><div class="loading"><div class="loading-spinner"></div></div></div>
+      </div>
+      
+      <!-- Charts -->
+      <div class="content-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-chart-pie"></i> Distribusi Sektor</h3>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="sektorChart"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-chart-bar"></i> Distribusi Kabupaten</h3>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="kabupatenChart"></canvas>
+          </div>
+        </div>
+      </div>
+      
+      <div class="content-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-chart-line"></i> Trend Pertumbuhan</h3>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-trophy"></i> Top Pembina</h3>
+          </div>
+          <div id="topPembinaList">
+            <div class="loading"><div class="loading-spinner"></div></div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Recent -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-clock"></i> UMKM Terbaru</h3>
+          <button class="btn btn-secondary btn-sm" onclick="switchTab('database')">
+            Lihat Semua <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+        <div class="table-container">
+          <table id="recentTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nama Usaha</th>
+                <th>Sektor</th>
+                <th>Kabupaten</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="5" class="loading"><div class="loading-spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB: PETA ==================== -->
+    <div id="tab-peta" class="tab-content">
+      <div class="map-container">
+        <div class="map-header">
+          <div>
+            <h3 class="map-title"><i class="fas fa-map-marked-alt"></i> Peta Sebaran UMKM Babel</h3>
+            <p style="color: #6b7280; font-size: 0.9rem; margin-top: 4px;">Klik marker untuk detail. Gunakan filter untuk menyaring.</p>
+          </div>
+          <div class="map-filters">
+            <button class="map-filter active" onclick="filterMap('all')">Semua</button>
+            <button class="map-filter" onclick="filterMap('Kuliner')">Kuliner</button>
+            <button class="map-filter" onclick="filterMap('Kerajinan')">Kerajinan</button>
+            <button class="map-filter" onclick="filterMap('Pertanian')">Pertanian</button>
+            <button class="map-filter" onclick="filterMap('Perikanan')">Perikanan</button>
+            <button class="map-filter" onclick="filterMap('Jasa')">Jasa</button>
+            <select class="form-select" id="mapKabupatenFilter" onchange="loadMapData()" style="width: 180px;">
+              <option value="">Semua Kabupaten</option>
+              <option value="Bangka">Bangka</option>
+              <option value="Bangka Barat">Bangka Barat</option>
+              <option value="Bangka Selatan">Bangka Selatan</option>
+              <option value="Bangka Tengah">Bangka Tengah</option>
+              <option value="Belitung">Belitung</option>
+              <option value="Belitung Timur">Belitung Timur</option>
+              <option value="Pangkalpinang">Pangkalpinang</option>
+            </select>
+            <select class="form-select" id="mapVerifikasiFilter" onchange="loadMapData()" style="width: 170px;">
+              <option value="">Semua Status</option>
+              <option value="Terverifikasi">Terverifikasi</option>
+              <option value="Belum">Belum Verifikasi</option>
+            </select>
+          </div>
+        </div>
+        <div style="position: relative;">
+          <div id="map"></div>
+          <div class="map-stats-overlay">
+            <div class="map-stats-title">Statistik Peta</div>
+            <div class="map-stats-item">
+              <span>Total UMKM</span>
+              <span class="map-stats-value" id="mapTotalUMKM">0</span>
+            </div>
+            <div class="map-stats-item">
+              <span>Terverifikasi</span>
+              <span class="map-stats-value" id="mapVerified">0</span>
+            </div>
+            <div class="map-stats-item">
+              <span>Belum Verifikasi</span>
+              <span class="map-stats-value" id="mapPending">0</span>
+            </div>
+            <div class="map-stats-item">
+              <span>Dengan Binaan</span>
+              <span class="map-stats-value" id="mapWithBinaan">0</span>
+            </div>
+          </div>
+        </div>
+        <div class="map-legend">
+          <div class="legend-item"><div class="legend-dot" style="background: #ef4444;"></div><span>Kuliner</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background: #3b82f6;"></div><span>Kerajinan</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background: #22c55e;"></div><span>Pertanian</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background: #06b6d4;"></div><span>Perikanan</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background: #a855f7;"></div><span>Jasa</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background: #f97316;"></div><span>Lainnya</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB: DATABASE ==================== -->
+    <div id="tab-database" class="tab-content">
+      <div class="search-section">
+        <div class="search-grid">
+          <div class="form-group">
+            <label class="form-label">Cari UMKM</label>
+            <input type="text" class="form-input" id="searchInput" placeholder="Nama usaha, pemilik, kontak, produk, alamat..." onkeyup="searchUMKM()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Sektor</label>
+            <select class="form-select" id="filterSektor" onchange="searchUMKM()">
+              <option value="">Semua</option>
+              <option value="Kuliner">Kuliner</option>
+              <option value="Kerajinan">Kerajinan</option>
+              <option value="Pertanian">Pertanian</option>
+              <option value="Perikanan">Perikanan</option>
+              <option value="Jasa">Jasa</option>
+              <option value="Perdagangan">Perdagangan</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kabupaten</label>
+            <select class="form-select" id="filterKabupaten" onchange="searchUMKM()">
+              <option value="">Semua</option>
+              <option value="Bangka">Bangka</option>
+              <option value="Bangka Barat">Bangka Barat</option>
+              <option value="Bangka Selatan">Bangka Selatan</option>
+              <option value="Bangka Tengah">Bangka Tengah</option>
+              <option value="Belitung">Belitung</option>
+              <option value="Belitung Timur">Belitung Timur</option>
+              <option value="Pangkalpinang">Pangkalpinang</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Verifikasi</label>
+            <select class="form-select" id="filterVerifikasi" onchange="searchUMKM()">
+              <option value="">Semua</option>
+              <option value="Terverifikasi">Terverifikasi</option>
+              <option value="Belum">Belum Verifikasi</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Skala</label>
+            <select class="form-select" id="filterSkala" onchange="searchUMKM()">
+              <option value="">Semua</option>
+              <option value="Mikro">Mikro</option>
+              <option value="Kecil">Kecil</option>
+              <option value="Menengah">Menengah</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Sumber Data</label>
+            <select class="form-select" id="filterSumber" onchange="searchUMKM()">
+              <option value="">Semua</option>
+              <option value="Input Manual">Input Manual</option>
+              <option value="Import Excel Kemenkeu">Import Excel</option>
+              <option value="AI Review">AI Review</option>
+              <option value="Scraping">Scraping</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <button class="btn btn-primary" onclick="searchUMKM()">
+              <i class="fas fa-search"></i> Cari
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-list"></i> Daftar UMKM</h3>
+          <div class="export-buttons">
+            <button class="btn btn-secondary btn-sm" onclick="exportToExcel()">
+              <i class="fas fa-file-excel"></i> Export Excel
+            </button>
+            <button class="btn btn-secondary btn-sm" onclick="exportToCSV()">
+              <i class="fas fa-file-csv"></i> Export CSV
+            </button>
+            <span id="resultCount" style="color: #6b7280; font-size: 0.9rem; margin-left: 1rem;">Memuat...</span>
+          </div>
+        </div>
+        <div class="table-container">
+          <table id="umkmTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nama Usaha</th>
+                <th>Pemilik</th>
+                <th>Sektor</th>
+                <th>Lokasi</th>
+                <th>Skala</th>
+                <th>Verifikasi</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="umkmTableBody">
+              <tr><td colspan="8" class="loading"><div class="loading-spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB: PEMETAAN ==================== -->
+    <div id="tab-pemetaan" class="tab-content">
+      <div class="stats-grid" style="margin-bottom: 1.5rem;">
+        <div class="stat-card">
+          <div class="stat-header"><div class="stat-icon blue"><i class="fas fa-seedling"></i></div></div>
+          <div class="stat-value" id="totalHulu">-</div>
+          <div class="stat-label">Program Hulu</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><div class="stat-icon green"><i class="fas fa-shipping-fast"></i></div></div>
+          <div class="stat-value" id="totalHilir">-</div>
+          <div class="stat-label">Program Hilir</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><div class="stat-icon purple"><i class="fas fa-hands-helping"></i></div></div>
+          <div class="stat-value" id="totalDukungan">-</div>
+          <div class="stat-label">Program Dukungan</div>
+        </div>
+      </div>
+      <div class="pemetaan-container" id="pemetaanContainer">
+        <div class="loading" style="grid-column: 1/-1;"><div class="loading-spinner"></div></div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB: INPUT DATA ==================== -->
+    <div id="tab-input" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-plus-circle"></i> Tambah UMKM Baru</h3>
+        </div>
+        <form id="formUMKM" onsubmit="submitUMKM(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Nama Usaha *</label>
+              <input type="text" class="form-input" name="namaUsaha" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nama Pemilik *</label>
+              <input type="text" class="form-input" name="namaPemilik" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">No. HP</label>
+              <input type="text" class="form-input" name="noHP">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Sektor *</label>
+              <select class="form-select" name="sektor" required>
+                <option value="">Pilih...</option>
+                <option value="Kuliner">Kuliner</option>
+                <option value="Kerajinan">Kerajinan</option>
+                <option value="Pertanian">Pertanian</option>
+                <option value="Perikanan">Perikanan</option>
+                <option value="Jasa">Jasa</option>
+                <option value="Perdagangan">Perdagangan</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Sub Sektor</label>
+              <input type="text" class="form-input" name="subSektor" placeholder="Contoh: Anyaman Pandan">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Skala *</label>
+              <select class="form-select" name="skala" required>
+                <option value="">Pilih...</option>
+                <option value="Mikro">Mikro</option>
+                <option value="Kecil">Kecil</option>
+                <option value="Menengah">Menengah</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Kabupaten/Kota *</label>
+              <select class="form-select" name="kabupaten" required>
+                <option value="">Pilih...</option>
+                <option value="Bangka">Bangka</option>
+                <option value="Bangka Barat">Bangka Barat</option>
+                <option value="Bangka Selatan">Bangka Selatan</option>
+                <option value="Bangka Tengah">Bangka Tengah</option>
+                <option value="Belitung">Belitung</option>
+                <option value="Belitung Timur">Belitung Timur</option>
+                <option value="Pangkalpinang">Pangkalpinang</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Kecamatan</label>
+              <input type="text" class="form-input" name="kecamatan">
+            </div>
+            <div class="form-group" style="grid-column: 1/-1;">
+              <label class="form-label">Alamat Lengkap</label>
+              <textarea class="form-textarea" name="alamat" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Latitude</label>
+              <input type="text" class="form-input" name="latitude" placeholder="-2.123">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Longitude</label>
+              <input type="text" class="form-input" name="longitude" placeholder="106.456">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tahun Berdiri</label>
+              <input type="number" class="form-input" name="tahunBerdiri" min="1900" max="2026">
+            </div>
+            <div class="form-group">
+              <label class="form-label">URL Foto</label>
+              <input type="text" class="form-input" name="foto" placeholder="https://...">
+            </div>
+          </div>
+          <div style="margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save"></i> Simpan UMKM
+            </button>
+          </div>
+        </form>
+      </div>
+      
+      <div class="card" style="margin-top: 1.5rem;">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-handshake"></i> Tambah Data Binaan</h3>
+        </div>
+        <form id="formBinaan" onsubmit="submitBinaan(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">ID UMKM *</label>
+              <input type="text" class="form-input" name="idUMKM" placeholder="UMKM-XXXXXX" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nama Pembina *</label>
+              <input type="text" class="form-input" name="namaPembina" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tipe Pembina *</label>
+              <select class="form-select" name="tipePembina" required>
+                <option value="">Pilih...</option>
+                <option value="Pemerintah">Pemerintah</option>
+                <option value="Swasta">Swasta</option>
+                <option value="Lembaga">Lembaga/LSM</option>
+                <option value="Komunitas">Komunitas</option>
+                <option value="Individu">Individu</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nama Instansi (opsional)</label>
+              <input type="text" class="form-input" name="namaInstansi" placeholder="Contoh: Disperindag Babel">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Peran *</label>
+              <div class="radio-group">
+                <label class="radio-item"><input type="radio" name="peran" value="Hulu" required> Hulu</label>
+                <label class="radio-item"><input type="radio" name="peran" value="Hilir"> Hilir</label>
+                <label class="radio-item"><input type="radio" name="peran" value="Dukungan"> Dukungan</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Program/Kegiatan *</label>
+              <input type="text" class="form-input" name="program" placeholder="Contoh: Pelatihan Kemasan" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tahun Mulai *</label>
+              <input type="number" class="form-input" name="tahunMulai" min="2000" max="2030" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tahun Selesai</label>
+              <input type="text" class="form-input" name="tahunSelesai" placeholder="ongoing atau 2025">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Kontak Pembina</label>
+              <input type="text" class="form-input" name="kontakPembina">
+            </div>
+          </div>
+          <div class="form-group" style="margin-top: 1rem;">
+            <label class="form-label">Hasil/Capaian</label>
+            <textarea class="form-textarea" name="hasilCapaian" rows="2" placeholder="Contoh: Omzet naik 30%, produk baru 5 SKU"></textarea>
+          </div>
+          <div style="margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save"></i> Simpan Binaan
+            </button>
+          </div>
+        </form>
+      </div>
+      
+      <!-- Bulk Import -->
+      <div class="card" style="margin-top: 1.5rem;">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-file-import"></i> Import Massal (Scraping)</h3>
+        </div>
+        <p style="color: #6b7280; margin-bottom: 1rem;">
+          Paste data dalam format JSON atau CSV. Format: namaUsaha|namaPemilik|sektor|kabupaten|latitude|longitude
+        </p>
+        <textarea class="form-textarea scraping-textarea" id="bulkImportData" rows="6" placeholder='[
+  {"namaUsaha":"Budi Craft","namaPemilik":"Budi","sektor":"Kerajinan","kabupaten":"Bangka","latitude":"-2.123","longitude":"106.456"},
+  {"namaUsaha":"Sari Kripik","namaPemilik":"Sari","sektor":"Kuliner","kabupaten":"Bangka","latitude":"-1.856","longitude":"106.127"}
+]'></textarea>
+        <div style="margin-top: 1rem;">
+          <button class="btn btn-primary" onclick="bulkImport()">
+            <i class="fas fa-upload"></i> Import Data
+          </button>
+        </div>
+        <div id="importResult" style="margin-top: 1rem;"></div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB: AI SCRAPER ==================== -->
+    <div id="tab-scraper" class="tab-content">
+      <!-- Upload Excel Kemenkeu -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-file-excel"></i> Import Excel UMKM Kemenkeu</h3>
+          <span style="color: #6b7280; font-size: 0.85rem;">Upload file .xlsx/.xls/.csv lalu mapping otomatis ke database</span>
+        </div>
+        <div class="content-grid">
+          <div>
+            <div class="form-group">
+              <label class="form-label">Pilih File Excel</label>
+              <input type="file" class="form-input" id="excelFileInput" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)">
+            </div>
+            <div class="form-group" style="margin-top: 0.8rem;">
+              <label class="form-label">Sheet (jika banyak sheet)</label>
+              <select class="form-select" id="excelSheetSelect" onchange="previewExcelData()">
+                <option value="">-- Pilih Sheet --</option>
+              </select>
+            </div>
+            <div style="margin-top: 1rem; display: flex; gap: 8px;">
+              <button class="btn btn-primary" onclick="submitExcelImport()">
+                <i class="fas fa-upload"></i> Import ke Database
+              </button>
+              <button class="btn btn-secondary" onclick="clearExcelInput()">
+                <i class="fas fa-eraser"></i> Clear
+              </button>
+            </div>
+            <div id="excelImportResult" style="margin-top: 1rem;"></div>
+          </div>
+          <div>
+            <h4 style="margin-bottom: 0.5rem;">Preview Data (<span id="excelPreviewCount">0</span> baris)</h4>
+            <div class="table-container" style="max-height: 300px; overflow-y: auto;">
+              <table id="excelPreviewTable">
+                <thead><tr><th>Belum ada file</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Scraper Templates -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-robot"></i> AI Smart Scraper</h3>
+          <button class="btn btn-secondary btn-sm" onclick="loadAIReviewList()">
+            <i class="fas fa-sync"></i> Refresh Review
+          </button>
+        </div>
+
+        <div class="content-grid">
+          <div>
+            <h4 style="margin-bottom: 1rem;">1. Konfigurasi OpenAI</h4>
+            <div class="form-group">
+              <label class="form-label">OpenAI API Key</label>
+              <input type="password" class="form-input" id="openaiApiKey" placeholder="sk-...">
+            </div>
+            <div class="form-group" style="margin-top: 0.8rem;">
+              <label class="form-label">Model</label>
+              <select class="form-select" id="openaiModel">
+                <option value="gpt-4o-mini">gpt-4o-mini</option>
+                <option value="gpt-4.1-mini">gpt-4.1-mini</option>
+              </select>
+            </div>
+            <div style="margin-top: 1rem; display: flex; gap: 8px; align-items: center;">
+              <button class="btn btn-primary" onclick="saveOpenAIKey()">
+                <i class="fas fa-key"></i> Simpan Key
+              </button>
+              <span id="aiKeyStatus" style="color: #6b7280; font-size: 0.9rem;">Belum dicek</span>
+            </div>
+          </div>
+
+          <div>
+            <h4 style="margin-bottom: 1rem;">2. Pilih Template Sumber</h4>
+            <div class="form-group">
+              <label class="form-label">Jenis Sumber Data</label>
+              <select class="form-select" id="aiTemplateSelect" onchange="loadAITemplate()">
+                <option value="">-- Pilih Template --</option>
+                <option value="website_disperindag">Website Disperindag (Daftar/Tabel)</option>
+                <option value="instagram">Instagram UMKM (Bio + Kontak)</option>
+                <option value="googlemaps">Google Maps (Nama + Alamat + Koordinat)</option>
+                <option value="artikel_media">Artikel Media Lokal (Paragraf)</option>
+                <option value="laporan_kementerian">Laporan Kementerian (Tabel/Daftar)</option>
+                <option value="generic">Umum (Teks Bebas)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-top: 0.8rem;">
+              <label class="form-label">URL Sumber (opsional)</label>
+              <input type="url" class="form-input" id="aiSourceUrl" placeholder="https://...">
+            </div>
+            <div class="form-group" style="margin-top: 0.8rem;">
+              <label class="form-label">Teks / Konten</label>
+              <textarea class="form-textarea scraping-textarea" id="aiInputText" rows="8" placeholder="Pilih template di atas untuk memuat contoh format, lalu paste data Anda di sini..."></textarea>
+            </div>
+            <div style="margin-top: 1rem; display: flex; gap: 8px;">
+              <button class="btn btn-primary" onclick="submitAIInputWithTemplate()">
+                <i class="fas fa-brain"></i> Parse ke Review
+              </button>
+              <button class="btn btn-secondary" onclick="clearAIInput()">
+                <i class="fas fa-eraser"></i> Clear
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-clipboard-check"></i> Review Kandidat Data AI</h3>
+          <div class="card-actions">
+            <select class="form-select" id="aiReviewFilter" onchange="loadAIReviewList()">
+              <option value="Pending">Pending</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+              <option value="all">Semua</option>
+            </select>
+          </div>
+        </div>
+        <div id="aiReviewList">
+          <div class="empty-state"><i class="fas fa-robot"></i><p>Belum ada review dimuat</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB: ADMIN ==================== -->
+    <div id="tab-admin" class="tab-content">
+      <div class="admin-panel">
+        <div class="admin-tabs">
+          <button class="admin-tab active" onclick="switchAdminTab('verifikasi')">
+            <i class="fas fa-check-circle"></i> Verifikasi Data
+          </button>
+          <button class="admin-tab" onclick="switchAdminTab('laporan')">
+            <i class="fas fa-file-alt"></i> Laporan
+          </button>
+          <button class="admin-tab" onclick="switchAdminTab('log')">
+            <i class="fas fa-history"></i> Log Aktivitas
+          </button>
+        </div>
+        
+        <!-- Admin: Verifikasi -->
+        <div id="admin-verifikasi" class="admin-tab-content active">
+          <div class="card-header">
+            <h3 class="card-title">Data Menunggu Verifikasi</h3>
+            <div>
+              <button class="btn btn-secondary btn-sm" onclick="loadVerifikasiData('all')">Semua</button>
+              <button class="btn btn-secondary btn-sm" onclick="loadVerifikasiData('pending')">Pending Saja</button>
+            </div>
+          </div>
+          <div id="verifikasiList">
+            <div class="loading"><div class="loading-spinner"></div></div>
+          </div>
+        </div>
+        
+        <!-- Admin: Laporan -->
+        <div id="admin-laporan" class="admin-tab-content" style="display:none;">
+          <div class="card-header">
+            <h3 class="card-title">Laporan Ringkasan</h3>
+            <button class="btn btn-primary btn-sm" onclick="generateReport()">
+              <i class="fas fa-sync"></i> Generate Laporan
+            </button>
+          </div>
+          <div id="reportContent">
+            <div class="empty-state">
+              <i class="fas fa-file-alt"></i>
+              <p>Klik "Generate Laporan" untuk membuat ringkasan</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Admin: Log -->
+        <div id="admin-log" class="admin-tab-content" style="display:none;">
+          <div class="card-header">
+            <h3 class="card-title">Log Aktivitas</h3>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>ID Data</th>
+                  <th>Tipe</th>
+                  <th>Aksi</th>
+                  <th>Oleh</th>
+                </tr>
+              </thead>
+              <tbody id="logTableBody">
+                <tr><td colspan="5" class="empty-state">Log akan ditampilkan di sini</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>(c) 2026 Satu Data UMKM Babel | Sistem Informasi Terintegrasi</p>
+    <p style="margin-top: 0.5rem; font-size: 0.75rem;">
+      Data dapat diakses publik - Input terbuka untuk semua pihak - Verifikasi oleh admin
+    </p>
+  </footer>
+
+  <!-- Detail Modal -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Detail UMKM</h2>
+        <button class="modal-close" onclick="closeModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <div class="loading"><div class="loading-spinner"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div class="modal-overlay" id="loginModal">
+    <div class="modal" style="max-width: 450px;">
+      <div class="modal-header">
+        <h2 class="modal-title"><i class="fas fa-shield-alt"></i> Login Admin</h2>
+        <button class="modal-close" onclick="closeLoginModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="login-form">
+          <div class="login-title">Selamat Datang</div>
+          <div class="login-subtitle">Masuk untuk mengakses panel admin</div>
+          <div class="form-group" style="margin-bottom: 1rem;">
+            <label class="form-label">Username</label>
+            <input type="text" class="form-input" id="loginUsername" placeholder="admin">
+          </div>
+          <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-input" id="loginPassword" placeholder="******">
+          </div>
+          <button class="btn btn-primary" style="width: 100%;" onclick="doLogin()">
+            <i class="fas fa-sign-in-alt"></i> Masuk
+          </button>
+          <p style="text-align: center; margin-top: 1rem; color: #6b7280; font-size: 0.85rem;">
+            Default: admin / admin123
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ============================================
+    // CONFIGURATION
+    // ============================================
+    // Mode HTML lokal:
+    // 1. Deploy Code.gs sebagai Google Apps Script Web App.
+    // 2. Copy URL yang berakhiran /exec.
+    // 3. Tempel ke DEPLOYED_WEB_APP_URL di bawah ini.
+    const DEPLOYED_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzwyO1h9pSRScRrDDroZvegi-dhW73_0i4gUbMHzt6Ii7-O3ifQBBEwvaLJrymD4aSrKQ/exec';
+    const IS_LOCAL_FILE = window.location.protocol === 'file:';
+    const HAS_MANUAL_WEB_APP_URL = DEPLOYED_WEB_APP_URL &&
+      DEPLOYED_WEB_APP_URL !== 'PASTE_GAS_WEB_APP_EXEC_URL_HERE';
+    const SCRIPT_URL = IS_LOCAL_FILE
+      ? (HAS_MANUAL_WEB_APP_URL ? DEPLOYED_WEB_APP_URL.trim() : '')
+      : (HAS_MANUAL_WEB_APP_URL ? DEPLOYED_WEB_APP_URL.trim() : window.location.href.split('?')[0]);
+
+    function isApiConfigured() {
+      return Boolean(SCRIPT_URL);
+    }
+
+    function showApiConfigError() {
+      const message = 'Aplikasi belum terhubung ke Google Apps Script Web App.';
+      showToast(message, 'error');
+      const statsGrid = document.getElementById('statsGrid');
+      if (statsGrid) {
+        statsGrid.innerHTML = `
+          <div class="card" style="grid-column: 1 / -1;">
+            <div class="empty-state">
+              <i class="fas fa-plug-circle-xmark"></i>
+              <h3 style="margin-bottom: 0.5rem;">Konfigurasi Web App diperlukan</h3>
+              <p>Publikasikan project ini sebagai Google Apps Script Web App, lalu buka URL /exec hasil deploy.</p>
+              <p style="margin-top: 0.5rem;">Jika tetap ingin membuka file HTML lokal, isi konstanta <strong>DEPLOYED_WEB_APP_URL</strong> dengan URL /exec tersebut.</p>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    async function apiFetch(path = '', options = {}) {
+      if (!isApiConfigured()) {
+        showApiConfigError();
+        throw new Error('SCRIPT_URL belum dikonfigurasi');
+      }
+      return fetch(SCRIPT_URL + path, options);
+    }
+
+    let currentUser = null;
+    let currentFilter = 'all';
+    let map = null;
+    let markers = null;
+    let sektorChartInstance = null;
+    let kabupatenChartInstance = null;
+    let trendChartInstance = null;
+    
+    // Warna per sektor
+    const sektorColors = {
+      'Kuliner': '#ef4444',
+      'Kerajinan': '#3b82f6',
+      'Pertanian': '#22c55e',
+      'Perikanan': '#06b6d4',
+      'Jasa': '#a855f7',
+      'Perdagangan': '#f97316',
+      'Lainnya': '#6b7280'
+    };
+    
+    // ============================================
+    // AUTHENTICATION
+    // ============================================
+    function showLoginModal() {
+      document.getElementById('loginModal').classList.add('active');
+    }
+    
+    function closeLoginModal() {
+      document.getElementById('loginModal').classList.remove('active');
+    }
+    
+    async function doLogin() {
+      if (!isApiConfigured()) {
+        showApiConfigError();
+        return;
+      }
+      const username = document.getElementById('loginUsername').value;
+      const password = document.getElementById('loginPassword').value;
+      
+      try {
+        const response = await apiFetch('', {
+          method: 'POST',
+          body: JSON.stringify({action: 'login', username, password})
+        });
+        const result = await response.json();
+        
+        if (result.status === 'success') {
+          currentUser = result.user;
+          document.getElementById('loginBtn').style.display = 'none';
+          document.getElementById('userBadge').style.display = 'flex';
+          document.getElementById('userName').textContent = currentUser.username;
+          document.getElementById('adminTabBtn').style.display = 'block';
+          closeLoginModal();
+          showToast('Login berhasil! Selamat datang, ' + currentUser.username);
+        } else {
+          showToast(result.message, 'error');
+        }
+      } catch (error) {
+        showToast('Error login: ' + error.message, 'error');
+      }
+    }
+    
+    function logout() {
+      currentUser = null;
+      document.getElementById('loginBtn').style.display = 'block';
+      document.getElementById('userBadge').style.display = 'none';
+      document.getElementById('adminTabBtn').style.display = 'none';
+      switchTab('dashboard');
+      showToast('Logout berhasil');
+    }
+    
+    // ============================================
+    // TOAST
+    // ============================================
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = 'toast ' + type;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+    
+    // ============================================
+    // TAB SWITCHING
+    // ============================================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      
+      document.getElementById('tab-' + tabName).classList.add('active');
+      const evt = window.event;
+      const clickedTab = evt && evt.target ? evt.target.closest('.nav-tab') : null;
+      const fallbackTab = document.querySelector(`.nav-tab[onclick*="'${tabName}'"]`);
+      (clickedTab || fallbackTab)?.classList.add('active');
+      
+      if (tabName === 'dashboard') loadDashboard();
+      if (tabName === 'peta') {
+        setTimeout(() => {
+          initMap();
+          loadMapData();
+        }, 100);
+      }
+      if (tabName === 'database') loadUMKMList();
+      if (tabName === 'pemetaan') loadPemetaan();
+      if (tabName === 'scraper') {
+        checkAIStatus();
+        loadAIReviewList();
+      }
+      if (tabName === 'admin') loadVerifikasiData('all');
+    }
+    
+    function switchAdminTab(tabName) {
+      document.querySelectorAll('.admin-tab-content').forEach(t => t.style.display = 'none');
+      document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+      
+      document.getElementById('admin-' + tabName).style.display = 'block';
+      event.target.closest('.admin-tab').classList.add('active');
+      
+      if (tabName === 'verifikasi') loadVerifikasiData('all');
+      if (tabName === 'laporan') generateReport();
+    }
+    
+    // ============================================
+    // MODAL
+    // ============================================
+    function openModal() {
+      document.getElementById('detailModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    
+    function closeModal() {
+      document.getElementById('detailModal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+    
+    // ============================================
+    // DASHBOARD
+    // ============================================
+    async function loadDashboard() {
+      if (!isApiConfigured()) {
+        showApiConfigError();
+        return;
+      }
+      try {
+        const response = await apiFetch('?action=getDashboardData');
+        const result = await response.json();
+        
+        if (result.status !== 'success') {
+          showToast('Gagal memuat dashboard', 'error');
+          return;
+        }
+        
+        const stats = result.stats;
+        const dist = result.distribusi;
+        
+        // Stats Cards
+        document.getElementById('statsGrid').innerHTML = `
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-icon blue"><i class="fas fa-store"></i></div>
+            </div>
+            <div class="stat-value">${stats.totalUMKM}</div>
+            <div class="stat-label">Total UMKM Terdata</div>
+            <div class="stat-change positive">${stats.verifiedUMKM} Terverifikasi</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-icon green"><i class="fas fa-handshake"></i></div>
+            </div>
+            <div class="stat-value">${stats.totalBinaan}</div>
+            <div class="stat-label">Total Relasi Binaan</div>
+            <div class="stat-change positive">${stats.verifiedBinaan} Terverifikasi</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-icon orange"><i class="fas fa-clock"></i></div>
+            </div>
+            <div class="stat-value">${stats.pendingUMKM}</div>
+            <div class="stat-label">Menunggu Verifikasi</div>
+            <div class="stat-change negative">Perlu ditindaklanjuti</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-icon purple"><i class="fas fa-building"></i></div>
+            </div>
+            <div class="stat-value">${stats.totalPembina}</div>
+            <div class="stat-label">Pihak Pembina Aktif</div>
+            <div class="stat-change positive">Pemerintah, Swasta, Lembaga</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-icon teal"><i class="fas fa-chart-line"></i></div>
+            </div>
+            <div class="stat-value">${stats.totalBinaan > 0 ? (stats.totalBinaan / stats.totalUMKM).toFixed(1) : '0'}</div>
+            <div class="stat-label">Rata-rata Binaan/UMKM</div>
+            <div class="stat-change positive">Semakin tinggi semakin baik</div>
+          </div>
+        `;
+
+        const quality = result.quality || {};
+        document.getElementById('qualityGrid').innerHTML = `
+          <div class="stat-card">
+            <div class="stat-header"><div class="stat-icon teal"><i class="fas fa-map-location-dot"></i></div></div>
+            <div class="stat-value">${formatPercent(quality.coordinateCoverage)}</div>
+            <div class="stat-label">UMKM dengan Koordinat</div>
+            <div class="stat-change positive">${quality.withCoords || 0} dari ${stats.totalUMKM || 0} data</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-header"><div class="stat-icon green"><i class="fas fa-phone"></i></div></div>
+            <div class="stat-value">${formatPercent(quality.contactCoverage)}</div>
+            <div class="stat-label">UMKM dengan Kontak</div>
+            <div class="stat-change positive">Siap ditindaklanjuti pembina</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-header"><div class="stat-icon orange"><i class="fas fa-copy"></i></div></div>
+            <div class="stat-value">${quality.duplicateCandidates || 0}</div>
+            <div class="stat-label">Kandidat Duplikasi</div>
+            <div class="stat-change negative">Perlu review sebelum import besar</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-header"><div class="stat-icon purple"><i class="fas fa-robot"></i></div></div>
+            <div class="stat-value">${quality.pendingAIReview || 0}</div>
+            <div class="stat-label">Kandidat AI Pending</div>
+            <div class="stat-change positive">Masuk antrian validasi admin</div>
+          </div>
+        `;
+        
+        // Sektor Chart (Doughnut)
+        const sektorCtx = document.getElementById('sektorChart').getContext('2d');
+        if (sektorChartInstance) sektorChartInstance.destroy();
+        
+        const sektorLabels = Object.keys(dist.sektor || {});
+        const sektorData = Object.values(dist.sektor || {});
+        const sektorColorsArr = sektorLabels.map(s => sektorColors[s] || '#6b7280');
+        
+        sektorChartInstance = new Chart(sektorCtx, {
+          type: 'doughnut',
+          data: {
+            labels: sektorLabels,
+            datasets: [{
+              data: sektorData,
+              backgroundColor: sektorColorsArr,
+              borderWidth: 2,
+              borderColor: '#fff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'right' }
+            }
+          }
+        });
+        
+        // Kabupaten Chart (Bar)
+        const kabCtx = document.getElementById('kabupatenChart').getContext('2d');
+        if (kabupatenChartInstance) kabupatenChartInstance.destroy();
+        
+        kabupatenChartInstance = new Chart(kabCtx, {
+          type: 'bar',
+          data: {
+            labels: Object.keys(dist.kabupaten || {}),
+            datasets: [{
+              label: 'Jumlah UMKM',
+              data: Object.values(dist.kabupaten || {}),
+              backgroundColor: '#1a5f7a',
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+          }
+        });
+        
+        // Trend Chart (Line)
+        const trendCtx = document.getElementById('trendChart').getContext('2d');
+        if (trendChartInstance) trendChartInstance.destroy();
+        
+        trendChartInstance = new Chart(trendCtx, {
+          type: 'line',
+          data: {
+            labels: result.trend.map(t => t.month),
+            datasets: [{
+              label: 'UMKM Baru',
+              data: result.trend.map(t => t.count),
+              borderColor: '#159895',
+              backgroundColor: 'rgba(21, 152, 149, 0.1)',
+              fill: true,
+              tension: 0.4,
+              pointRadius: 4,
+              pointBackgroundColor: '#1a5f7a'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+        
+        // Top Pembina
+        const topHTML = result.topPembina.map((p, i) => `
+          <div style="display: flex; align-items: center; gap: 1rem; padding: 0.8rem; background: #f9fafb; border-radius: 10px; margin-bottom: 0.5rem;">
+            <div style="width: 32px; height: 32px; background: ${i < 3 ? '#fcd34d' : '#e5e7eb'}; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: ${i < 3 ? '#92400e' : '#6b7280'};">
+              ${i + 1}
+            </div>
+            <div style="flex: 1;">
+              <div style="font-weight: 600;">${p.nama}</div>
+              <div style="font-size: 0.8rem; color: #6b7280;">${p.count} UMKM dibina</div>
+            </div>
+            <div style="font-weight: 700; color: #1a5f7a;">${p.count}</div>
+          </div>
+        `).join('');
+        document.getElementById('topPembinaList').innerHTML = topHTML || '<div class="empty-state">Belum ada data</div>';
+        
+        // Recent Table
+        const recentHTML = result.recentUMKM.map(u => `
+          <tr>
+            <td><strong>${u.id}</strong></td>
+            <td>${u.nama}</td>
+            <td><span class="badge sektor-${safeBadgeClass(u.sektor)}">${escapeHtml(u.sektor)}</span></td>
+            <td>${escapeHtml(u.kabupaten)}</td>
+            <td><span class="badge ${u.status === 'Terverifikasi' ? 'verified' : 'pending'}">${u.status}</span></td>
+          </tr>
+        `).join('');
+        document.querySelector('#recentTable tbody').innerHTML = recentHTML || '<tr><td colspan="5" class="empty-state">Belum ada data</td></tr>';
+        
+      } catch (error) {
+        console.error(error);
+        showToast('Error memuat dashboard', 'error');
+      }
+    }
+    
+    // ============================================
+    // MAP
+    // ============================================
+    function initMap() {
+      if (map) return;
+      
+      map = L.map('map').setView([-2.5, 106.0], 8);
+      
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '(c) OpenStreetMap contributors',
+        maxZoom: 18
+      }).addTo(map);
+      
+      markers = L.markerClusterGroup({
+        chunkedLoading: true,
+        spiderfyOnMaxZoom: true,
+        showCoverageOnHover: false,
+        maxClusterRadius: 50,
+        iconCreateFunction: function(cluster) {
+          return L.divIcon({
+            html: '<div style="background: #1a5f7a; color: white; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-weight: 700; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3);">' + cluster.getChildCount() + '</div>',
+            className: 'marker-cluster',
+            iconSize: L.point(40, 40)
+          });
+        }
+      });
+      
+      map.addLayer(markers);
+    }
+    
+    async function loadMapData() {
+      try {
+        const params = new URLSearchParams({ action: 'getUMKMForMap' });
+        if (currentFilter !== 'all') params.append('sektor', currentFilter);
+        const mapKabupaten = document.getElementById('mapKabupatenFilter')?.value || '';
+        const mapVerifikasi = document.getElementById('mapVerifikasiFilter')?.value || '';
+        if (mapKabupaten) params.append('kabupaten', mapKabupaten);
+        if (mapVerifikasi) params.append('verifikasi', mapVerifikasi);
+        
+        const response = await apiFetch('?' + params.toString());
+        const result = await response.json();
+        
+        if (result.status !== 'success') {
+          showToast('Gagal memuat data peta', 'error');
+          return;
+        }
+        
+        markers.clearLayers();
+        
+        const data = result.data || [];
+        document.getElementById('mapTotalUMKM').textContent = data.length;
+        document.getElementById('mapVerified').textContent = data.filter(d => d.verifikasi === 'Terverifikasi').length;
+        document.getElementById('mapPending').textContent = data.filter(d => d.verifikasi !== 'Terverifikasi').length;
+        document.getElementById('mapWithBinaan').textContent = data.filter(d => d.binaanCount > 0).length;
+        
+        data.forEach(item => {
+          const color = sektorColors[item.sektor] || '#6b7280';
+          
+          const marker = L.circleMarker([item.lat, item.lng], {
+            radius: 10,
+            fillColor: color,
+            color: '#fff',
+            weight: 2,
+            opacity: 1,
+            fillOpacity: 0.9
+          });
+          
+          const popupContent = `
+            <div class="popup-content">
+              <div class="popup-header">
+                <div class="popup-title">${escapeHtml(item.namaUsaha)}</div>
+                <div class="popup-subtitle">
+                  <i class="fas fa-user"></i> ${escapeHtml(item.namaPemilik)} - 
+                  <span class="badge" style="background: rgba(255,255,255,0.2); color: white;">${item.sektor}</span>
+                </div>
+              </div>
+              <div class="popup-body">
+                <div class="popup-info">
+                  <span class="popup-label"><i class="fas fa-map-marker-alt"></i> Lokasi</span>
+                  <span class="popup-value">${escapeHtml(item.kabupaten)}</span>
+                </div>
+                <div class="popup-info">
+                  <span class="popup-label"><i class="fas fa-layer-group"></i> Skala</span>
+                  <span class="popup-value">${escapeHtml(item.skala)}</span>
+                </div>
+                <div class="popup-info">
+                  <span class="popup-label"><i class="fas fa-handshake"></i> Pembina</span>
+                  <span class="popup-value">${item.binaanCount} pihak</span>
+                </div>
+                <div class="popup-info">
+                  <span class="popup-label"><i class="fas fa-check-circle"></i> Verifikasi</span>
+                  <span class="popup-value" style="color: ${item.verifikasi === 'Terverifikasi' ? '#15803d' : '#b45309'}; font-weight: 600;">
+                    ${item.verifikasi}
+                  </span>
+                </div>
+              </div>
+              <div class="popup-footer">
+                <button class="popup-btn primary" onclick="showDetail('${item.id}'); document.querySelector('.leaflet-popup-close-button').click();">
+                  <i class="fas fa-eye"></i> Detail
+                </button>
+                <button class="popup-btn secondary" onclick="window.open('https://www.google.com/maps?q=${item.lat},${item.lng}', '_blank')">
+                  <i class="fas fa-directions"></i> Rute
+                </button>
+              </div>
+            </div>
+          `;
+          
+          marker.bindPopup(popupContent, { maxWidth: 300, className: 'custom-popup' });
+          markers.addLayer(marker);
+        });
+        
+        if (data.length > 0) {
+          const group = new L.featureGroup(markers.getLayers());
+          map.fitBounds(group.getBounds().pad(0.1));
+        }
+        
+      } catch (error) {
+        console.error(error);
+        showToast('Error memuat peta', 'error');
+      }
+    }
+    
+    function filterMap(sektor) {
+      currentFilter = sektor;
+      document.querySelectorAll('.map-filter').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.textContent.includes(sektor) || (sektor === 'all' && btn.textContent === 'Semua')) {
+          btn.classList.add('active');
+        }
+      });
+      loadMapData();
+    }
+    
+    // ============================================
+    // DATABASE
+    // ============================================
+    async function loadUMKMList() {
+      await searchUMKM();
+    }
+    
+    async function searchUMKM() {
+      const params = new URLSearchParams({
+        action: 'getUMKMList',
+        search: document.getElementById('searchInput').value,
+        sektor: document.getElementById('filterSektor').value,
+        kabupaten: document.getElementById('filterKabupaten').value,
+        verifikasi: document.getElementById('filterVerifikasi').value,
+        skala: document.getElementById('filterSkala').value,
+        sumberData: document.getElementById('filterSumber').value
+      });
+      
+      try {
+        const response = await apiFetch('?' + params.toString());
+        const result = await response.json();
+        
+        document.getElementById('resultCount').textContent = `${result.total || 0} UMKM ditemukan`;
+        
+        const tbody = document.getElementById('umkmTableBody');
+        
+        if (!result.data || result.data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8" class="empty-state"><i class="fas fa-inbox"></i><p>Tidak ada data UMKM</p></td></tr>';
+          return;
+        }
+        
+        tbody.innerHTML = result.data.map(u => `
+          <tr>
+            <td><strong>${u.id}</strong></td>
+            <td>${escapeHtml(u.namaUsaha)}</td>
+            <td>${escapeHtml(u.namaPemilik)}</td>
+            <td><span class="badge sektor-${safeBadgeClass(u.sektor)}">${escapeHtml(u.sektor)}</span></td>
+            <td>${escapeHtml(u.kecamatan || '-')}, ${escapeHtml(u.kabupaten)}</td>
+            <td>${u.skala}</td>
+            <td><span class="badge ${u.verifikasi === 'Terverifikasi' ? 'verified' : 'pending'}">${u.verifikasi}</span></td>
+            <td>
+              <button class="btn btn-secondary btn-sm" onclick="showDetail('${u.id}')">
+                <i class="fas fa-eye"></i> Detail
+              </button>
+            </td>
+          </tr>
+        `).join('');
+        
+      } catch (error) {
+        console.error(error);
+        showToast('Error memuat data', 'error');
+      }
+    }
+    
+    // ============================================
+    // DETAIL
+    // ============================================
+    async function showDetail(id) {
+      openModal();
+      document.getElementById('modalTitle').textContent = 'Detail UMKM';
+      document.getElementById('modalBody').innerHTML = '<div class="loading"><div class="loading-spinner"></div></div>';
+      
+      try {
+        const response = await apiFetch('?action=getUMKMDetail&id=' + encodeURIComponent(id));
+        const result = await response.json();
+        
+        if (result.status !== 'success') {
+          document.getElementById('modalBody').innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>Data tidak ditemukan</p></div>';
+          return;
+        }
+        
+        const d = result.data;
+        
+        let binaanHTML = '';
+        if (d.binaan && d.binaan.length > 0) {
+          binaanHTML = `
+            <div class="detail-section">
+              <h3><i class="fas fa-handshake"></i> Pemetaan Binaan (${d.binaan.length} pihak)</h3>
+              <div class="binaan-list">
+                ${d.binaan.map(b => `
+                  <div class="binaan-card">
+                    <div class="binaan-header">
+                      <div>
+                        <div class="binaan-title">${b.namaPembina}</div>
+                        <div class="binaan-meta">
+                          <span><i class="fas fa-building"></i> ${b.tipePembina}</span>
+                          <span><i class="fas fa-tag"></i> ${b.peran}</span>
+                          <span class="badge ${b.verifikasi === 'Terverifikasi' ? 'verified' : 'pending'}">${b.verifikasi}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div style="font-size: 0.9rem; color: #374151; margin-top: 0.5rem;">
+                      <strong>Program:</strong> ${b.program}
+                      ${b.namaInstansi ? `<br><strong>Instansi:</strong> ${b.namaInstansi}` : ''}
+                    </div>
+                    <div class="binaan-body">
+                      <div class="binaan-info">
+                        <div class="binaan-info-label">Periode</div>
+                        <div class="binaan-info-value">${b.tahunMulai} - ${b.tahunSelesai}</div>
+                      </div>
+                      <div class="binaan-info">
+                        <div class="binaan-info-label">Status</div>
+                        <div class="binaan-info-value">${b.statusBinaan}</div>
+                      </div>
+                      <div class="binaan-info">
+                        <div class="binaan-info-label">Kontak</div>
+                        <div class="binaan-info-value">${b.kontak || '-'}</div>
+                      </div>
+                    </div>
+                    ${b.hasilCapaian ? `
+                      <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #f3f4f6;">
+                        <strong>Hasil/Capaian:</strong> ${b.hasilCapaian}
+                      </div>
+                    ` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } else {
+          binaanHTML = `
+            <div class="detail-section">
+              <h3><i class="fas fa-handshake"></i> Pemetaan Binaan</h3>
+              <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <p>Belum ada data binaan untuk UMKM ini</p>
+                <button class="btn btn-primary" style="margin-top: 1rem;" onclick="closeModal(); switchTab('input')">
+                  <i class="fas fa-plus"></i> Tambah Binaan
+                </button>
+              </div>
+            </div>
+          `;
+        }
+        
+        document.getElementById('modalBody').innerHTML = `
+          <div class="detail-section">
+            <h3><i class="fas fa-store"></i> Informasi UMKM</h3>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <div class="detail-label">Nama Usaha</div>
+                <div class="detail-value">${d.namaUsaha}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Pemilik</div>
+                <div class="detail-value">${d.namaPemilik}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Sektor</div>
+                <div class="detail-value"><span class="badge sektor-${d.sektor.toLowerCase()}">${d.sektor}</span></div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Sub Sektor</div>
+                <div class="detail-value">${d.subSektor || '-'}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Skala</div>
+                <div class="detail-value">${d.skala}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Tahun Berdiri</div>
+                <div class="detail-value">${d.tahunBerdiri || '-'}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">No. HP</div>
+                <div class="detail-value">${d.noHP || '-'}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Status Verifikasi</div>
+                <div class="detail-value"><span class="badge ${d.verifikasi === 'Terverifikasi' ? 'verified' : 'pending'}">${d.verifikasi}</span></div>
+              </div>
+            </div>
+            <div class="detail-item" style="margin-top: 1rem;">
+              <div class="detail-label">Alamat</div>
+              <div class="detail-value">${d.alamat || '-'}, ${d.kecamatan || '-'}, ${d.kabupaten}</div>
+            </div>
+            ${d.lat && d.lng ? `
+              <div class="detail-item" style="margin-top: 1rem;">
+                <div class="detail-label">Koordinat</div>
+                <div class="detail-value">${d.lat}, ${d.lng}</div>
+              </div>
+            ` : ''}
+          </div>
+          ${binaanHTML}
+          ${currentUser ? `
+            <div style="margin-top: 1.5rem; display: flex; gap: 8px;">
+              <button class="btn btn-success" onclick="verifyItem('${d.id}', 'UMKM', 'Terverifikasi')">
+                <i class="fas fa-check"></i> Verifikasi
+              </button>
+              <button class="btn btn-danger" onclick="verifyItem('${d.id}', 'UMKM', 'Ditolak')">
+                <i class="fas fa-times"></i> Tolak
+              </button>
+            </div>
+          ` : ''}
+        `;
+        
+      } catch (error) {
+        console.error(error);
+        document.getElementById('modalBody').innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>Error memuat detail</p></div>';
+      }
+    }
+    
+    // ============================================
+    // PEMETAAN
+    // ============================================
+    async function loadPemetaan() {
+      try {
+        const response = await apiFetch('?action=getPemetaan');
+        const result = await response.json();
+        
+        if (result.status !== 'success') {
+          showToast('Gagal memuat pemetaan', 'error');
+          return;
+        }
+        
+        document.getElementById('totalHulu').textContent = result.totalHulu;
+        document.getElementById('totalHilir').textContent = result.totalHilir;
+        document.getElementById('totalDukungan').textContent = result.totalDukungan;
+        
+        const renderColumn = (items, title, icon, type) => {
+          if (!items || items.length === 0) {
+            return `<div class="empty-state" style="padding: 2rem 1rem;"><i class="fas fa-inbox"></i><p>Belum ada data</p></div>`;
+          }
+          return items.map(item => `
+            <div class="pemetaan-item">
+              <div class="pemetaan-item-title">${item.namaUMKM}</div>
+              <div class="pemetaan-item-sub">
+                <i class="fas fa-building"></i> ${item.namaPembina}
+                ${item.namaInstansi ? `(${item.namaInstansi})` : ''}
+              </div>
+              <div class="pemetaan-item-sub" style="margin-top: 4px;">
+                <i class="fas fa-tasks"></i> ${item.program}
+                <span class="badge ${item.verifikasi === 'Terverifikasi' ? 'verified' : 'pending'}" style="margin-left: 8px;">${item.verifikasi}</span>
+              </div>
+            </div>
+          `).join('');
+        };
+        
+        document.getElementById('pemetaanContainer').innerHTML = `
+          <div class="pemetaan-column">
+            <div class="pemetaan-header hulu">
+              <i class="fas fa-seedling fa-lg"></i>
+              <span class="pemetaan-title">Hulu</span>
+              <span class="pemetaan-count">${result.totalHulu}</span>
+            </div>
+            ${renderColumn(result.pemetaan.hulu)}
+          </div>
+          <div class="pemetaan-column">
+            <div class="pemetaan-header hilir">
+              <i class="fas fa-shipping-fast fa-lg"></i>
+              <span class="pemetaan-title">Hilir</span>
+              <span class="pemetaan-count">${result.totalHilir}</span>
+            </div>
+            ${renderColumn(result.pemetaan.hilir)}
+          </div>
+          <div class="pemetaan-column">
+            <div class="pemetaan-header dukungan">
+              <i class="fas fa-hands-helping fa-lg"></i>
+              <span class="pemetaan-title">Dukungan</span>
+              <span class="pemetaan-count">${result.totalDukungan}</span>
+            </div>
+            ${renderColumn(result.pemetaan.dukungan)}
+          </div>
+        `;
+        
+      } catch (error) {
+        console.error(error);
+        showToast('Error memuat pemetaan', 'error');
+      }
+    }
+    
+    // ============================================
+    // SUBMIT FORMS
+    // ============================================
+    async function submitUMKM(e) {
+      e.preventDefault();
+      const form = e.target;
+      const data = {
+        action: 'addUMKM',
+        namaUsaha: form.namaUsaha.value,
+        namaPemilik: form.namaPemilik.value,
+        noHP: form.noHP.value,
+        sektor: form.sektor.value,
+        subSektor: form.subSektor.value,
+        alamat: form.alamat.value,
+        kecamatan: form.kecamatan.value,
+        kabupaten: form.kabupaten.value,
+        latitude: form.latitude.value,
+        longitude: form.longitude.value,
+        skala: form.skala.value,
+        tahunBerdiri: form.tahunBerdiri.value,
+        status: 'Aktif',
+        foto: form.foto.value,
+        sumberData: 'Input Manual',
+        inputBy: currentUser ? currentUser.username : 'User'
+      };
+      
+      try {
+        const response = await apiFetch('', {
+          method: 'POST',
+          body: JSON.stringify(data)
+        });
+        const result = await response.json();
+        
+        if (result.status === 'success') {
+          showToast('UMKM berhasil ditambahkan! ID: ' + result.id);
+          form.reset();
+        } else {
+          showToast(result.message || 'Gagal menambahkan UMKM', 'error');
+        }
+      } catch (error) {
+        showToast('Error: ' + error.message, 'error');
+      }
+    }
+    
+    async function submitBinaan(e) {
+      e.preventDefault();
+      const form = e.target;
+      const data = {
+        action: 'addBinaan',
+        idUMKM: form.idUMKM.value,
+        namaPembina: form.namaPembina.value,
+        tipePembina: form.tipePembina.value,
+        namaInstansi: form.namaInstansi.value,
+        peran: form.peran.value,
+        program: form.program.value,
+        tahunMulai: form.tahunMulai.value,
+        tahunSelesai: form.tahunSelesai.value,
+        kontakPembina: form.kontakPembina.value,
+        hasilCapaian: form.hasilCapaian.value,
+        inputBy: currentUser ? currentUser.username : 'User'
+      };
+      
+      try {
+        const response = await apiFetch('', {
+          method: 'POST',
+          body: JSON.stringify(data)
+        });
+        const result = await response.json();
+        
+        if (result.status === 'success') {
+          showToast('Data binaan berhasil ditambahkan!');
+          form.reset();
+        } else {
+          showToast(result.message || 'Gagal menambahkan binaan', 'error');
+        }
+      } catch (error) {
+        showToast('Error: ' + error.message, 'error');
+      }
+    }
+    
+    // ============================================
+    // BULK IMPORT
+    // ============================================
+    async function bulkImport() {
+      const textarea = document.getElementById('bulkImportData');
+      const resultDiv = document.getElementById('importResult');
+      
+      try {
+        const items = JSON.parse(textarea.value);
+        
+        if (!Array.isArray(items)) {
+          showToast('Format data harus array JSON', 'error');
+          return;
+        }
+        
+        const response = await apiFetch('', {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'bulkImport',
+            items: items,
+            inputBy: currentUser ? currentUser.username : 'User'
+          })
+        });
+        
+        const result = await response.json();
+        
+        if (result.status === 'success') {
+          resultDiv.innerHTML = `
+            <div style="padding: 1rem; background: #dcfce7; border-radius: 10px; color: #15803d;">
+              <i class="fas fa-check-circle"></i> <strong>${result.imported}</strong> UMKM berhasil diimport!
+              ${result.failed > 0 ? `<br><span style="color: #b45309;">${result.failed} gagal</span>` : ''}
+            </div>
+          `;
+          showToast('Import berhasil: ' + result.imported + ' UMKM');
+          textarea.value = '';
+        } else {
+          showToast(result.message, 'error');
+        }
+      } catch (error) {
+        showToast('Error parsing JSON: ' + error.message, 'error');
+      }
+    }
+    
+    // ============================================
+    // EXPORT
+    // ============================================
+    async function exportToExcel() {
+      try {
+        const params = new URLSearchParams({
+          action: 'getExportData',
+          sektor: document.getElementById('filterSektor').value,
+          kabupaten: document.getElementById('filterKabupaten').value,
+          verifikasi: document.getElementById('filterVerifikasi').value,
+          skala: document.getElementById('filterSkala').value,
+          sumberData: document.getElementById('filterSumber').value
+        });
+        
+        const response = await apiFetch('?' + params.toString());
+        const result = await response.json();
+        
+        if (result.status !== 'success') {
+          showToast('Gagal export data', 'error');
+          return;
+        }
+        
+        const worksheet = XLSX.utils.json_to_sheet(result.data || []);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'UMKM Babel');
+        XLSX.writeFile(workbook, `UMKM_Babel_${new Date().toISOString().split('T')[0]}.xlsx`);
+        
+        showToast('Export berhasil! ' + result.total + ' data diunduh');
+        
+      } catch (error) {
+        console.error(error);
+        showToast('Error export data', 'error');
+      }
+    }
+    
+    async function exportToCSV() {
+      try {
+        const params = new URLSearchParams({
+          action: 'getExportData',
+          sektor: document.getElementById('filterSektor').value,
+          kabupaten: document.getElementById('filterKabupaten').value,
+          verifikasi: document.getElementById('filterVerifikasi').value,
+          skala: document.getElementById('filterSkala').value,
+          sumberData: document.getElementById('filterSumber').value
+        });
+        const response = await apiFetch('?' + params.toString());
+        const result = await response.json();
+        if (result.status !== 'success') {
+          showToast('Gagal export CSV', 'error');
+          return;
+        }
+        const headers = Object.keys(result.data[0] || {});
+        const csvContent = [
+          headers.join(','),
+          ...result.data.map(row => headers.map(h => `"${(row[h] || '').toString().replace(/"/g, '""')}"`).join(','))
+        ].join('\n');
+        const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `UMKM_Babel_${new Date().toISOString().split('T')[0]}.csv`;
+        link.click();
+        showToast('Export CSV berhasil! ' + result.total + ' data diunduh');
+      } catch (error) {
+        showToast('Error export CSV', 'error');
+      }
+    }
+
+    // ============================================
+    // AI SCRAPER REVIEW
+    // ============================================
+    async function checkAIStatus() {
+      try {
+        const response = await apiFetch('?action=getAIStatus');
+        const result = await response.json();
+        const statusEl = document.getElementById('aiKeyStatus');
+        if (!statusEl) return;
+        if (result.status === 'success') {
+          statusEl.textContent = result.hasKey ? 'Key tersimpan - model: ' + result.model : 'Key belum disimpan';
+          statusEl.style.color = result.hasKey ? '#15803d' : '#b45309';
+        } else {
+          statusEl.textContent = 'Status AI gagal dicek';
+          statusEl.style.color = '#dc2626';
+        }
+      } catch (error) {
+        showToast('Gagal cek status AI: ' + error.message, 'error');
+      }
+    }
+
+    async function saveOpenAIKey() {
+      const apiKey = document.getElementById('openaiApiKey').value.trim();
+      const model = document.getElementById('openaiModel').value;
+      if (!apiKey) {
+        showToast('Masukkan OpenAI API key terlebih dahulu', 'error');
+        return;
+      }
+
+      try {
+        const response = await apiFetch('', {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'setOpenAIKey',
+            apiKey: apiKey,
+            model: model
+          })
+        });
+        const result = await response.json();
+        if (result.status === 'success') {
+          document.getElementById('openaiApiKey').value = '';
+          showToast('OpenAI API key tersimpan');
+          checkAIStatus();
+        } else {
+          showToast(result.message || 'Gagal menyimpan key', 'error');
+        }
+      } catch (error) {
+        showToast('Error menyimpan key: ' + error.message, 'error');
+      }
+    }
+
+    async function submitAIInput() {
+      const text = document.getElementById('aiInputText').value.trim();
+      const urlSumber = document.getElementById('aiSourceUrl').value.trim();
+      if (!text) {
+        showToast('Paste teks sumber terlebih dahulu', 'error');
+        return;
+      }
+
+      try {
+        showToast('Mengirim input ke antrian AI...');
+        const inputResponse = await apiFetch('', {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'addAIInput',
+            text: text,
+            urlSumber: urlSumber
+          })
+        });
+        const inputResult = await inputResponse.json();
+        if (inputResult.status !== 'success') {
+          showToast(inputResult.message || 'Gagal menambah input AI', 'error');
+          return;
+        }
+
+        showToast('AI sedang parsing ke review...');
+        const parseResponse = await apiFetch('', {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'parseAIInput',
+            idInput: inputResult.idInput
+          })
+        });
+        const parseResult = await parseResponse.json();
+        if (parseResult.status === 'success') {
+          showToast('AI menghasilkan ' + parseResult.reviewCount + ' kandidat review');
+          clearAIInput();
+          loadAIReviewList();
+        } else {
+          showToast(parseResult.message || 'Parsing AI gagal', 'error');
+        }
+      } catch (error) {
+        showToast('Error AI Scraper: ' + error.message, 'error');
+      }
+    }
+
+    function clearAIInput() {
+      document.getElementById('aiInputText').value = '';
+      document.getElementById('aiSourceUrl').value = '';
+    }
+
+    async function loadAIReviewList() {
+      const container = document.getElementById('aiReviewList');
+      if (!container) return;
+      const filterEl = document.getElementById('aiReviewFilter');
+      const filter = filterEl ? filterEl.value : 'Pending';
+      container.innerHTML = '<div class="loading"><div class="loading-spinner"></div></div>';
+
+      try {
+        const response = await apiFetch('?action=getAIReviewList&filter=' + encodeURIComponent(filter));
+        const result = await response.json();
+        if (result.status !== 'success') {
+          container.innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>Gagal memuat review AI</p></div>';
+          return;
+        }
+
+        const data = result.data || [];
+        if (data.length === 0) {
+          container.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i><p>Tidak ada kandidat review</p></div>';
+          return;
+        }
+
+        container.innerHTML = data.map(item => {
+          const isPending = item.Status_Review === 'Pending';
+          const title = item.Tipe_Data === 'Relasi'
+            ? `${item.Nama_Usaha || '-'} -> ${item.Nama_Pembina || '-'}`
+            : item.Nama_Usaha || '-';
+          const meta = item.Tipe_Data === 'Relasi'
+            ? `${item.Program || '-'} - ${item.Jenis_Bantuan || '-'}`
+            : `${item.Sektor || '-'} - ${item.Kabupaten || '-'} - ${item.Produk_Unggulan || '-'}`;
+          const duplicateBadge = item.Potensi_Duplikat_ID
+            ? `<span class="badge pending"><i class="fas fa-copy"></i> Mirip: ${escapeHtml(item.Potensi_Duplikat_ID)}</span>`
+            : '';
+          return `
+            <div class="verifikasi-item ${item.Status_Review === 'Approved' ? 'verified' : ''}">
+              <div style="min-width: 0;">
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                  <strong>${escapeHtml(title)}</strong>
+                  <span class="badge ${item.Tipe_Data === 'Relasi' ? 'pending' : 'verified'}">${item.Tipe_Data}</span>
+                  <span class="badge pending">Score ${escapeHtml(item.Confidence_Score || '-')}</span>
+                  ${duplicateBadge}
+                </div>
+                <div style="font-size: 0.85rem; color: #6b7280; margin-top: 4px;">${meta}</div>
+                ${item.URL_Sumber ? `<div style="font-size: 0.8rem; margin-top: 4px;"><a href="${escapeHtml(item.URL_Sumber)}" target="_blank" rel="noopener">Sumber</a></div>` : ''}
+                ${item.Catatan_AI ? `<div style="font-size: 0.8rem; color: #6b7280; margin-top: 4px;">${escapeHtml(item.Catatan_AI)}</div>` : ''}
+              </div>
+              <div style="display:flex; gap:8px; flex-shrink:0;">
+                ${isPending ? `
+                  <button class="btn btn-success btn-sm" onclick="approveAIReview('${item.ID_Review}')">
+                    <i class="fas fa-check"></i>
+                  </button>
+                  <button class="btn btn-danger btn-sm" onclick="rejectAIReview('${item.ID_Review}')">
+                    <i class="fas fa-times"></i>
+                  </button>
+                ` : `<span style="color:#6b7280; font-size:0.85rem;">${item.Status_Review}</span>`}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (error) {
+        container.innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>Error memuat review AI</p></div>';
+      }
+    }
+
+    async function approveAIReview(idReview) {
+      try {
+        const response = await apiFetch('', {
+          method: 'POST',
+          body: JSON.stringify({action: 'approveAIReview', idReview: idReview})
+        });
+        const result = await response.json();
+        if (result.status === 'success') {
+          showToast('Review masuk database: ' + result.createdId);
+          loadAIReviewList();
+          loadDashboard();
+        } else {
+          showToast(result.message || 'Approve gagal', 'error');
+        }
+      } catch (error) {
+        showToast('Error approve: ' + error.message, 'error');
+      }
+    }
+
+    async function rejectAIReview(idReview) {
+      try {
+        const response = await apiFetch('', {
+          method: 'POST',
+          body: JSON.stringify({action: 'rejectAIReview', idReview: idReview, reason: 'Ditolak dari UI'})
+        });
+        const result = await response.json();
+        if (result.status === 'success') {
+          showToast('Review ditolak');
+          loadAIReviewList();
+        } else {
+          showToast(result.message || 'Reject gagal', 'error');
+        }
+      } catch (error) {
+        showToast('Error reject: ' + error.message, 'error');
+      }
+    }
+
+    // ============================================
+    // EXCEL UPLOAD & IMPORT
+    // ============================================
+    let excelParsedData = [];
+    let excelWorkbook = null;
+
+    function handleExcelUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          excelWorkbook = XLSX.read(data, { type: 'array' });
+          const sheetSelect = document.getElementById('excelSheetSelect');
+          sheetSelect.innerHTML = '<option value="">-- Pilih Sheet --</option>';
+          excelWorkbook.SheetNames.forEach(name => {
+            const opt = document.createElement('option');
+            opt.value = name;
+            opt.textContent = name;
+            sheetSelect.appendChild(opt);
+          });
+          if (excelWorkbook.SheetNames.length > 0) {
+            sheetSelect.value = excelWorkbook.SheetNames[0];
+            previewExcelData();
+          }
+          showToast('File ' + file.name + ' berhasil dibaca (' + excelWorkbook.SheetNames.length + ' sheet)');
+        } catch (err) {
+          showToast('Error membaca file: ' + err.message, 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function previewExcelData() {
+      const sheetName = document.getElementById('excelSheetSelect').value;
+      if (!sheetName || !excelWorkbook) return;
+
+      const worksheet = excelWorkbook.Sheets[sheetName];
+      const json = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+      if (json.length < 2) {
+        showToast('Sheet kosong atau hanya header', 'error');
+        return;
+      }
+
+      const headers = json[0].map(h => String(h).trim());
+      const rows = json.slice(1).filter(r => r.some(c => String(c).trim() !== ''));
+      excelParsedData = rows.map(row => {
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = row[i] !== undefined ? row[i] : ''; });
+        return obj;
+      });
+
+      document.getElementById('excelPreviewCount').textContent = excelParsedData.length;
+
+      const previewHeaders = headers.slice(0, 6);
+      const theadHTML = '<tr>' + previewHeaders.map(h => `<th>${escapeHtml(h)}</th>`).join('') + '</tr>';
+      const tbodyHTML = rows.slice(0, 10).map(row =>
+        '<tr>' + previewHeaders.map((_, i) => `<td>${escapeHtml(row[i] !== undefined ? String(row[i]).substring(0, 50) : '')}</td>`).join('') + '</tr>'
+      ).join('');
+
+      document.querySelector('#excelPreviewTable thead').innerHTML = theadHTML;
+      document.querySelector('#excelPreviewTable tbody').innerHTML = tbodyHTML +
+        (rows.length > 10 ? `<tr><td colspan="${previewHeaders.length}" style="text-align:center;color:#6b7280;">... dan ${rows.length - 10} baris lainnya</td></tr>` : '');
+    }
+
+    async function submitExcelImport() {
+      if (!excelParsedData.length) {
+        showToast('Tidak ada data untuk diimport. Pilih file terlebih dahulu.', 'error');
+        return;
+      }
+      const resultDiv = document.getElementById('excelImportResult');
+      resultDiv.innerHTML = '<div class="loading"><div class="loading-spinner"></div></div>';
+
+      try {
+        const response = await apiFetch('', {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'processExcelImport',
+            items: excelParsedData,
+            inputBy: currentUser ? currentUser.username : 'User'
+          })
+        });
+        const result = await response.json();
+        if (result.status === 'success') {
+          resultDiv.innerHTML = `
+            <div style="padding: 1rem; background: #dcfce7; border-radius: 10px; color: #15803d;">
+              <i class="fas fa-check-circle"></i> <strong>${result.importedUMKM}</strong> UMKM & <strong>${result.importedBinaan}</strong> binaan berhasil diimport!
+              ${result.failed > 0 ? `<br><span style="color: #b45309;">${result.failed} gagal</span>` : ''}
+              ${result.mappedFields ? `<br><small>Mapping: ${result.mappedFields.join(', ')}</small>` : ''}
+            </div>
+          `;
+          showToast('Import Excel berhasil!');
+          clearExcelInput();
+          loadDashboard();
+        } else {
+          resultDiv.innerHTML = `<div style="padding: 1rem; background: #fee2e2; border-radius: 10px; color: #dc2626;"><i class="fas fa-exclamation-circle"></i> ${result.message}</div>`;
+          showToast(result.message, 'error');
+        }
+      } catch (error) {
+        resultDiv.innerHTML = `<div style="padding: 1rem; background: #fee2e2; border-radius: 10px; color: #dc2626;"><i class="fas fa-exclamation-circle"></i> Error: ${error.message}</div>`;
+        showToast('Error import: ' + error.message, 'error');
+      }
+    }
+
+    function clearExcelInput() {
+      document.getElementById('excelFileInput').value = '';
+      document.getElementById('excelSheetSelect').innerHTML = '<option value="">-- Pilih Sheet --</option>';
+      document.getElementById('excelPreviewCount').textContent = '0';
+      document.querySelector('#excelPreviewTable thead').innerHTML = '<tr><th>Belum ada file</th></tr>';
+      document.querySelector('#excelPreviewTable tbody').innerHTML = '';
+      document.getElementById('excelImportResult').innerHTML = '';
+      excelParsedData = [];
+      excelWorkbook = null;
+    }
+
+    // ============================================
+    // AI SCRAPER TEMPLATES
+    // ============================================
+    const aiTemplates = {
+      website_disperindag: {
+        label: 'Website Disperindag',
+        placeholder: `Paste daftar UMKM binaan dari website Disperindag di sini.\n\nContoh format:\nNama Usaha: Budi Craft\nPemilik: Budi Santoso\nAlamat: Jl. Merdeka No. 1, Pangkalpinang\nSektor: Kerajinan\nNo HP: 08123456789\nProduk: Anyaman pandan, tas\n---\nNama Usaha: Sari Kripik\nPemilik: Sari Wati\nAlamat: Jl. Sudirman, Sungailiat\nSektor: Kuliner\nNo HP: 08234567890\nProduk: Kripik ikan, kripik pisang`,
+        hint: 'AI akan mengekstrak daftar UMKM beserta detailnya dari format tabel/paragraf website.'
+      },
+      instagram: {
+        label: 'Instagram UMKM',
+        placeholder: `Paste bio dan kontak dari profil Instagram UMKM di sini.\n\nContoh format:\n@budicraft_babel\nBio: Anyaman pandan khas Bangka | WA 08123456789 | Pangkalpinang\n---\n@sarikripik_babel\nBio: Kripik ikan & kripik pisang homemade | Order via DM | Sungailiat, Bangka`,
+        hint: 'AI akan mengekstrak nama usaha, kontak WA, lokasi, dan jenis produk dari bio Instagram.'
+      },
+      googlemaps: {
+        label: 'Google Maps',
+        placeholder: `Paste data dari Google Maps di sini.\n\nContoh format:\nBudi Craft\nJl. Merdeka No. 1, Taman Sari, Pangkalpinang\n-2.1293, 106.1094\nRating 4.5 (120 ulasan)\nToko kerajinan\n---\nSari Kripik\nJl. Sudirman, Sungailiat\n-1.8562, 106.1278\nRating 4.2 (45 ulasan)\nToko makanan`,
+        hint: 'AI akan mengekstrak nama usaha, alamat lengkap, koordinat lat/lng, dan kategori/sektor.'
+      },      artikel_media: {
+        label: 'Artikel Media Lokal',
+        placeholder: `Paste paragraf artikel media lokal tentang UMKM di sini.\n\nContoh:\nDi Desa Air Anyir, Kabupaten Bangka Tengah, terdapat puluhan UMKM yang mengolah hasil perikanan. Salah satunya adalah "Ikan Asin Makmur" milik Pak Joko yang berdiri sejak 2015. Usaha ini mempekerjakan 10 orang dan memasarkan produk ke Pangkalpinang. Kontak: 081398765432.\n\nSelain itu ada "Kerajinan Batu Akik Nusantara" milik Ibu Rina di Belitung yang memproduksi cincin dan liontin. Lokasi: Tanjungpandan. Telp: 081212341234.`,
+        hint: 'AI akan mengekstrak UMKM yang disebutkan dalam paragraf artikel beserta detail pemilik, lokasi, kontak, dan sektor.'
+      },
+      laporan_kementerian: {
+        label: 'Laporan Kementerian',
+        placeholder: `Paste tabel atau daftar dari laporan kementerian di sini.\n\nContoh format:\nNo | Nama Usaha | Pemilik | Sektor | Kabupaten | Kontak | Pembina | Program\n1 | Budi Craft | Budi S. | Kerajinan | Pangkalpinang | 08123456789 | Disperindag | Pelatihan Kemasan 2024\n2 | Sari Kripik | Sari W. | Kuliner | Bangka | 08234567890 | BRI | KUR 2023\n3 | Ikan Makmur | Joko | Perikanan | Bangka Tengah | 081398765432 | KKP | Bantuan Alat 2024`,
+        hint: 'AI akan mengekstrak tabel/daftar UMKM beserta relasi pembinaan dari laporan instansi.'
+      },
+      generic: {
+        label: 'Umum (Teks Bebas)',
+        placeholder: 'Paste teks bebas tentang UMKM di sini. AI akan mencoba mengekstrak semua informasi UMKM dan relasi pembinaan yang ditemukan.',
+        hint: 'Gunakan untuk format teks yang tidak sesuai template lain.'
+      }
+    };
+
+    function loadAITemplate() {
+      const key = document.getElementById('aiTemplateSelect').value;
+      const textarea = document.getElementById('aiInputText');
+      if (key && aiTemplates[key]) {
+        textarea.placeholder = aiTemplates[key].placeholder;
+        textarea.value = '';
+        showToast('Template ' + aiTemplates[key].label + ' aktif. ' + aiTemplates[key].hint, 'info');
+      } else {
+        textarea.placeholder = 'Pilih template di atas untuk memuat contoh format, lalu paste data Anda di sini...';
+      }
+    }
+
+    async function submitAIInputWithTemplate() {
+      const text = document.getElementById('aiInputText').value.trim();
+      const urlSumber = document.getElementById('aiSourceUrl').value.trim();
+      const template = document.getElementById('aiTemplateSelect').value || 'generic';
+      if (!text) {
+        showToast('Paste teks sumber terlebih dahulu', 'error');
+        return;
+      }
+
+      try {
+        showToast('Mengirim input ke antrian AI...');
+        const inputResponse = await apiFetch('', {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'addAIInput',
+            text: text,
+            urlSumber: urlSumber,
+            template: template
+          })
+        });
+        const inputResult = await inputResponse.json();
+        if (inputResult.status !== 'success') {
+          showToast(inputResult.message || 'Gagal menambah input AI', 'error');
+          return;
+        }
+
+        showToast('AI sedang parsing dengan template ' + (aiTemplates[template]?.label || template) + '...');
+        const parseResponse = await apiFetch('', {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'parseAIInput',
+            idInput: inputResult.idInput,
+            template: template
+          })
+        });
+        const parseResult = await parseResponse.json();
+        if (parseResult.status === 'success') {
+          showToast('AI menghasilkan ' + parseResult.reviewCount + ' kandidat review');
+          clearAIInput();
+          loadAIReviewList();
+        } else {
+          showToast(parseResult.message || 'Parsing AI gagal', 'error');
+        }
+      } catch (error) {
+        showToast('Error AI Scraper: ' + error.message, 'error');
+      }
+    }
+
+    // ============================================
+    // ADMIN: VERIFIKASI
+    // ============================================
+    async function loadVerifikasiData(filter) {
+      try {
+        const response = await apiFetch('?action=getVerifikasiList&filter=' + encodeURIComponent(filter || 'all'));
+        const result = await response.json();
+        
+        if (result.status !== 'success') {
+          document.getElementById('verifikasiList').innerHTML = '<div class="empty-state">Error memuat data</div>';
+          return;
+        }
+        
+        const pending = result.pending;
+        const allData = result.allData || [];
+        
+        let html = '';
+        
+        if (pending.total > 0) {
+          html += `
+            <div style="margin-bottom: 1.5rem;">
+              <h4 style="margin-bottom: 1rem; color: #b45309;">
+                <i class="fas fa-exclamation-triangle"></i> 
+                ${pending.total} data menunggu verifikasi
+              </h4>
+          `;
+          
+          if (pending.umkm.length > 0) {
+            html += `<h5 style="margin: 1rem 0 0.5rem;">UMKM (${pending.umkm.length})</h5>`;
+            pending.umkm.forEach(u => {
+              html += `
+                <div class="verifikasi-item">
+                  <div>
+                    <strong>${u.namaUsaha}</strong>
+                    <div style="font-size: 0.85rem; color: #6b7280;">
+                      ${u.sektor} - ${u.kabupaten} - Sumber: ${u.sumberData}
+                    </div>
+                  </div>
+                  <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-success btn-sm" onclick="verifyItem('${u.id}', 'UMKM', 'Terverifikasi')">
+                      <i class="fas fa-check"></i>
+                    </button>
+                    <button class="btn btn-danger btn-sm" onclick="verifyItem('${u.id}', 'UMKM', 'Ditolak')">
+                      <i class="fas fa-times"></i>
+                    </button>
+                  </div>
+                </div>
+              `;
+            });
+          }
+          
+          html += '</div>';
+        }
+        
+        // All data table
+        html += `
+          <h4 style="margin-bottom: 1rem;">Semua Data UMKM</h4>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nama Usaha</th>
+                  <th>Sektor</th>
+                  <th>Kabupaten</th>
+                  <th>Verifikasi</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${allData.map(u => `
+                  <tr>
+                    <td>${u.id}</td>
+                    <td>${escapeHtml(u.namaUsaha)}</td>
+                    <td><span class="badge sektor-${safeBadgeClass(u.sektor)}">${escapeHtml(u.sektor)}</span></td>
+                    <td>${escapeHtml(u.kabupaten)}</td>
+                    <td><span class="badge ${u.verifikasi === 'Terverifikasi' ? 'verified' : 'pending'}">${u.verifikasi}</span></td>
+                    <td>
+                      ${u.verifikasi !== 'Terverifikasi' ? `
+                        <button class="btn btn-success btn-sm" onclick="verifyItem('${u.id}', 'UMKM', 'Terverifikasi')">
+                          <i class="fas fa-check"></i>
+                        </button>
+                      ` : '<span style="color: #15803d;"><i class="fas fa-check-circle"></i></span>'}
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+        
+        document.getElementById('verifikasiList').innerHTML = html;
+        
+      } catch (error) {
+        console.error(error);
+        document.getElementById('verifikasiList').innerHTML = '<div class="empty-state">Error memuat data verifikasi</div>';
+      }
+    }
+    
+    async function verifyItem(id, tipe, status) {
+      if (!currentUser) {
+        showToast('Silakan login sebagai admin', 'error');
+        return;
+      }
+      
+      try {
+        const response = await apiFetch('', {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'verifyData',
+            id: id,
+            tipe: tipe,
+            verifikasi: status,
+            oleh: currentUser.username
+          })
+        });
+        
+        const result = await response.json();
+        
+        if (result.status === 'success') {
+          showToast('Verifikasi berhasil: ' + status);
+          loadVerifikasiData('all');
+          if (document.getElementById('detailModal').classList.contains('active')) {
+            closeModal();
+          }
+        } else {
+          showToast(result.message, 'error');
+        }
+      } catch (error) {
+        showToast('Error verifikasi', 'error');
+      }
+    }
+    
+    // ============================================
+    // ADMIN: LAPORAN
+    // ============================================
+    async function generateReport() {
+      try {
+        const response = await apiFetch('', {
+          method: 'POST',
+          body: JSON.stringify({action: 'generateReport'})
+        });
+        const result = await response.json();
+        
+        if (result.status !== 'success') {
+          document.getElementById('reportContent').innerHTML = '<div class="empty-state">Gagal generate laporan</div>';
+          return;
+        }
+        
+        const r = result.report;
+        
+        document.getElementById('reportContent').innerHTML = `
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+            <div class="stat-card">
+              <div class="stat-value">${r.totalUMKM}</div>
+              <div class="stat-label">Total UMKM</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">${r.totalBinaan}</div>
+              <div class="stat-label">Total Binaan</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">${r.verificationStatus.terverifikasi}</div>
+              <div class="stat-label">Terverifikasi</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">${r.verificationStatus.belum}</div>
+              <div class="stat-label">Belum Verifikasi</div>
+            </div>
+          </div>
+          
+          <div class="content-grid">
+            <div class="card">
+              <h4 style="margin-bottom: 1rem;">Distribusi Sektor</h4>
+              ${Object.entries(r.bySektor).map(([k,v]) => `
+                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f3f4f6;">
+                  <span>${k}</span>
+                  <strong>${v}</strong>
+                </div>
+              `).join('')}
+            </div>
+            <div class="card">
+              <h4 style="margin-bottom: 1rem;">Distribusi Kabupaten</h4>
+              ${Object.entries(r.byKabupaten).map(([k,v]) => `
+                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f3f4f6;">
+                  <span>${k}</span>
+                  <strong>${v}</strong>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          
+          <div class="content-grid">
+            <div class="card">
+              <h4 style="margin-bottom: 1rem;">Distribusi Skala</h4>
+              ${Object.entries(r.bySkala).map(([k,v]) => `
+                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f3f4f6;">
+                  <span>${k}</span>
+                  <strong>${v}</strong>
+                </div>
+              `).join('')}
+            </div>
+            <div class="card">
+              <h4 style="margin-bottom: 1rem;">Distribusi Peran Pembina</h4>
+              ${Object.entries(r.byPeran).map(([k,v]) => `
+                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f3f4f6;">
+                  <span>${k}</span>
+                  <strong>${v}</strong>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          
+          <div style="text-align: center; margin-top: 1rem; color: #6b7280; font-size: 0.85rem;">
+            Laporan digenerate pada: ${r.generatedAt}
+          </div>
+        `;
+        
+      } catch (error) {
+        console.error(error);
+        document.getElementById('reportContent').innerHTML = '<div class="empty-state">Error generate laporan</div>';
+      }
+    }
+    
+    // ============================================
+    // INIT
+    // ============================================
+    document.addEventListener('DOMContentLoaded', function() {
+      loadDashboard();
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
